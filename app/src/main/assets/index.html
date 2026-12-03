@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>نور OS</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F4F2EE;--card:#FFFFFF;--text:#1A1D21;--sub:#596270;--line:#E2DED6;--accent:#1F6FB2;--amber:#E8A33D;--wall:#17323F}
+.dark{--bg:#111417;--card:#1C2126;--text:#F1F3F5;--sub:#A3ACB6;--line:#2C3238}
+html,body{margin:0;height:100%;background:var(--wall);font-family:'IBM Plex Sans Arabic','Noto Sans Arabic',system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+*{box-sizing:border-box}
+button{font-family:inherit;color:inherit;cursor:pointer;-webkit-user-select:none;user-select:none}
+input,textarea,select{font-family:inherit}
+#app{position:fixed;inset:0;overflow:hidden;color:#fff;background:var(--wall)}
+.wall{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.panel{background:var(--bg);color:var(--text);padding:20px 18px 76px;overflow-y:auto;gap:12px}
+.h1{font-size:26px;font-weight:700;margin:0}
+.sub{color:var(--sub);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+
+/* الرئيسية */
+.home{padding:12px 18px 18px}
+.island{align-self:center;display:flex;align-items:center;gap:8px;background:#05080A;border:0;border-radius:999px;height:36px;padding:0 16px;color:#fff;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--amber)}
+.home-scroll{flex:1;overflow-y:auto;padding-top:18px;display:flex;flex-direction:column;gap:22px}
+.widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.widget{background:rgba(255,255,255,.13);border:0;border-radius:26px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:150px;text-align:right;color:#fff}
+.widget .k{font-size:12px;opacity:.85}
+.widget .big{font-size:28px;font-weight:600;line-height:1.2}
+.widget .mid{font-size:13px;opacity:.92}
+.bar{width:100%;height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:auto}
+.bar span{display:block;height:6px;border-radius:3px;background:var(--amber)}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 6px}
+.tile{background:none;border:0;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.ico{width:60px;height:60px;border-radius:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.aico{width:60px;height:60px;border-radius:18px;object-fit:contain}
+.lbl{font-size:12px;max-width:76px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel .lbl{color:var(--text)}
+.sec-t{font-size:13px;opacity:.85;margin:0 4px -10px}
+.hint{background:rgba(255,255,255,.1);border-radius:18px;padding:12px 14px;font-size:13px;line-height:1.7;opacity:.9}
+.pill{align-self:center;display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:0;border-radius:999px;padding:10px 20px;font-size:13px;color:#fff;margin:10px 0 12px}
+.dock{background:rgba(255,255,255,.16);border-radius:32px;padding:12px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.dock .tile .lbl{display:none}
+
+/* الدرج */
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;height:48px}
+.search input{flex:1;border:0;outline:none;background:transparent;font-size:15px;color:var(--text)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;background:var(--card);color:var(--text);white-space:nowrap}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.empty{text-align:center;color:var(--sub);font-size:14px;padding:30px 0}
+
+/* مركز التحكم */
+.cc{background:rgba(8,16,22,.95);padding:20px 18px 24px;gap:14px;overflow-y:auto}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;color:#fff;flex-shrink:0}
+.tgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tg{border:0;border-radius:22px;padding:14px 12px;height:92px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;background:rgba(255,255,255,.12);color:#fff;text-align:right}
+.tg.on{background:var(--amber);color:#1A1206}
+.tg b{font-size:13px;font-weight:600;display:block}
+.tg small{font-size:11px;opacity:.85}
+.box{background:rgba(255,255,255,.1);border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.box label{display:flex;align-items:center;gap:12px;font-size:13px}
+.box label span{width:60px}
+input[type=range]{flex:1;accent-color:var(--amber);height:28px}
+.ghost{flex:1;border:0;border-radius:16px;background:rgba(255,255,255,.12);color:#fff;height:48px;font-size:13px}
+
+/* الهاتف */
+.display{height:84px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:500;letter-spacing:2px;direction:ltr}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px 26px;justify-content:center;direction:ltr}
+.key{width:76px;height:76px;border-radius:50%;border:0;background:var(--card);color:var(--text);font-size:30px;font-weight:500;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.08);line-height:1.1}
+.key small{font-size:9px;color:var(--sub);letter-spacing:1px}
+.callrow{display:flex;align-items:center;justify-content:center;gap:40px;margin-top:18px;direction:ltr}
+.callbtn{width:76px;height:76px;border-radius:50%;border:0;background:#23864E;color:#fff;display:flex;align-items:center;justify-content:center}
+.plain{width:48px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+
+/* القوائم */
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:4px 14px}
+.li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;padding:0;color:var(--text);font-size:15px;text-align:right}
+.card>.li:last-child,.card>div:last-child{border-bottom:0}
+.sw{width:52px;height:32px;border-radius:16px;border:0;padding:0;position:relative;background:#BFC4CB;flex-shrink:0}
+.dark .sw{background:#4A525B}
+.sw.on{background:var(--accent)}
+.sw i{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:right .18s}
+.sw.on i{right:23px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--bg);border-radius:14px;padding:4px;margin:4px 0 14px}
+.seg button{border:0;border-radius:11px;height:44px;font-size:13px;background:transparent;color:var(--sub)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+select{background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;height:40px;padding:0 10px;font-size:14px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:6px;min-height:120px;text-align:right;color:var(--text)}
+.note b{font-size:15px}
+.note span{font-size:13px;color:var(--sub);line-height:1.6;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.fab{width:48px;height:48px;border-radius:50%;border:0;background:#B67A12;color:#fff;display:flex;align-items:center;justify-content:center}
+.ed-t{border:0;outline:none;background:transparent;font-size:22px;font-weight:700;color:var(--text);width:100%}
+.ed-b{border:0;outline:none;background:transparent;font-size:16px;line-height:1.8;color:var(--text);width:100%;flex:1;resize:none;min-height:300px}
+.pt{display:flex;justify-content:space-between;align-items:center;min-height:58px;border-bottom:1px solid var(--line);font-size:16px}
+.pt.next{color:var(--accent);font-weight:700}
+.dark .pt.next{color:#7DB5EA}
+
+/* شريط التنقل */
+.nav{position:absolute;left:0;right:0;bottom:0;height:60px;display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--text)}
+.nav .gbar{width:200px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.nav .gbar span{width:134px;height:5px;border-radius:3px;background:var(--text)}
+.nav .btns{display:flex;gap:56px}
+.nav .btns button{width:48px;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--text)}
+
+/* لوحة التطبيق والرسائل */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end}
+.sheet{width:100%;background:var(--bg);color:var(--text);border-radius:28px 28px 0 0;padding:20px 18px 26px;display:flex;flex-direction:column;gap:10px}
+.sheet .act{height:54px;border:0;border-radius:16px;background:var(--card);color:var(--text);font-size:15px;text-align:right;padding:0 16px;display:flex;align-items:center;gap:12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#05080A;color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;z-index:99;max-width:86%;text-align:center}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+var N = window.Noor || null;
+
+/* ===== التخزين ===== */
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem('noor.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem('noor.' + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ===== أدوات ===== */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]; }); }
+function ar(n) { return Number(n).toLocaleString('ar-EG'); }
+function fmtTime(d) { return d.toLocaleTimeString('ar-EG', {hour: 'numeric', minute: '2-digit'}); }
+function latin(s) { return s.replace(/[٠-٩]/g, function (c) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(c); }); }
+function ic(d, size, color, sw) {
+  return '<svg aria-hidden="true" width="' + (size || 26) + '" height="' + (size || 26) + '" viewBox="0 0 24 24" fill="none" stroke="' + (color || 'currentColor') + '" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+}
+function toast(msg) {
+  var t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t); setTimeout(function () { t.remove(); }, 2300);
+}
+function native(fn) {
+  if (!N) { toast('هذه الميزة تعمل بعد تثبيت التطبيق على الموبايل'); return; }
+  var ok = false; try { ok = fn(); } catch (e) { ok = false; }
+  if (ok === false) toast('لم أجد تطبيقًا مناسبًا على جهازك');
+}
+
+var P = {
+  phone: 'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2',
+  messages: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z',
+  browser: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18',
+  settings: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+  notes: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h7M9 17h5',
+  photos: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9h.01',
+  camera: 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  files: 'M3 6h6l2 2h10v11H3z',
+  quran: 'M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14M9 8h6M9 12h6',
+  clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',
+  calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  store: 'M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0',
+  wifi: 'M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01',
+  data: 'M6 20v-5M10 20v-9M14 20v-13M18 20V4',
+  bt: 'M7 7l10 10-5 4V3l5 4L7 17',
+  torch: 'M8 3h8l-1 6H9zM9 9h6v12H9zM12 13v2',
+  moon: 'M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z',
+  focus: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  close: 'M6 6l12 12M18 6L6 18',
+  back: 'M9 6l6 6-6 6',
+  up: 'M6 15l6-6 6 6',
+  search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4',
+  del: 'M21 5H9l-6 7 6 7h12zM17 9l-6 6M11 9l6 6',
+  plus: 'M12 5v14M5 12h14',
+  trash: 'M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3',
+  pin: 'M12 17v5M8 3h8l-1 6 3 4H6l3-4z',
+  info: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v6M12 7.5h.01',
+  contacts: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0',
+  home: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16z',
+  square: 'M6 5h12a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z'
+};
+
+/* ===== التطبيقات الأساسية ===== */
+var V = {
+  phone:    {name: 'الهاتف', color: '#23864E', run: function () { go({screen: 'phone'}); }},
+  messages: {name: 'الرسائل', color: '#2F7DD1', run: function () { native(function () { return N.openCategory('messaging'); }); }},
+  browser:  {name: 'المتصفح', color: '#3A5BA8', run: function () { native(function () { return N.openCategory('browser'); }); }},
+  settings: {name: 'الإعدادات', color: '#545C66', run: function () { go({screen: 'settings'}); }},
+  notes:    {name: 'الملاحظات', color: '#B67A12', run: function () { go({screen: 'notes'}); }},
+  photos:   {name: 'الصور', color: '#B83E70', run: function () { native(function () { return N.openCategory('gallery'); }); }},
+  camera:   {name: 'الكاميرا', color: '#3B4048', run: function () { native(function () { return N.openCamera(); }); }},
+  files:    {name: 'الملفات', color: '#23807F', run: function () { native(function () { return N.openFiles(); }); }},
+  quran:    {name: 'المصحف', color: '#1E6B4E', run: function () { native(function () { return N.findAndOpen('قرآن,القرآن,مصحف,المصحف,quran', 'quran'); }); }},
+  clock:    {name: 'الساعة', color: '#20252B', run: function () { native(function () { return N.openClock(); }); }},
+  calendar: {name: 'التقويم', color: '#2477B3', run: function () { native(function () { return N.openCategory('calendar'); }); }},
+  store:    {name: 'المتجر', color: '#6E46B5', run: function () { native(function () { return N.openStore(); }); }}
+};
+var GRID = ['notes', 'photos', 'camera', 'files', 'quran', 'clock', 'calendar', 'store'];
+var DOCK = ['phone', 'messages', 'browser', 'settings'];
+
+/* تصنيفات أندرويد: 0 ألعاب، 1 صوت، 2 فيديو، 3 صور، 4 تواصل، 5 أخبار، 6 خرائط، 7 إنتاجية */
+var CATS = [['all', 'الكل', null], ['social', 'تواصل', [4]], ['media', 'وسائط', [1, 2, 3]], ['work', 'إنتاجية', [7]], ['games', 'ألعاب', [0]], ['more', 'أخبار وخرائط', [5, 6]]];
+
+var CITIES = {
+  kharga: ['الخارجة', 25.4390, 30.5586], dakhla: ['الداخلة', 25.4950, 28.9790],
+  cairo: ['القاهرة', 30.0444, 31.2357], alex: ['الإسكندرية', 31.2001, 29.9187],
+  assiut: ['أسيوط', 27.1801, 31.1837], luxor: ['الأقصر', 25.6872, 32.6396], aswan: ['أسوان', 24.0889, 32.8998]
+};
+
+/* ===== مواقيت الصلاة (الهيئة المصرية العامة للمساحة: فجر 19.5° وعشاء 17.5°) ===== */
+var DR = Math.PI / 180;
+function dsin(d) { return Math.sin(d * DR); } function dcos(d) { return Math.cos(d * DR); } function dtan(d) { return Math.tan(d * DR); }
+function dasin(x) { return Math.asin(x) / DR; } function dacos(x) { return Math.acos(x) / DR; }
+function datan2(y, x) { return Math.atan2(y, x) / DR; } function dacot(x) { return Math.atan(1 / x) / DR; }
+function fix(a, b) { a = a - b * Math.floor(a / b); return a < 0 ? a + b : a; }
+function julian(y, m, d) { if (m <= 2) { y -= 1; m += 12; } var A = Math.floor(y / 100), B = 2 - A + Math.floor(A / 4); return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + B - 1524.5; }
+function sunPos(jd) {
+  var D = jd - 2451545, g = fix(357.529 + 0.98560028 * D, 360), q = fix(280.459 + 0.98564736 * D, 360);
+  var L = fix(q + 1.915 * dsin(g) + 0.020 * dsin(2 * g), 360), e = 23.439 - 0.00000036 * D;
+  var RA = datan2(dcos(e) * dsin(L), dcos(L)) / 15;
+  return {decl: dasin(dsin(e) * dsin(L)), eqt: q / 15 - fix(RA, 24)};
+}
+function prayerTimes(date, lat, lng) {
+  var tz = -date.getTimezoneOffset() / 60;
+  var jd = julian(date.getFullYear(), date.getMonth() + 1, date.getDate()) - lng / (15 * 24);
+  function mid(t) { return fix(12 - sunPos(jd + t).eqt, 24); }
+  function angleTime(ang, t, ccw) {
+    var p = sunPos(jd + t);
+    var T = dacos((-dsin(ang) - dsin(p.decl) * dsin(lat)) / (dcos(p.decl) * dcos(lat))) / 15;
+    return mid(t) + (ccw ? -T : T);
+  }
+  function asrTime(t) { var p = sunPos(jd + t); return angleTime(-dacot(1 + dtan(Math.abs(lat - p.decl))), t); }
+  var t = {fajr: 5, sunrise: 6, dhuhr: 12, asr: 13, maghrib: 18, isha: 18};
+  for (var i = 0; i < 2; i++) {
+    t = {fajr: angleTime(19.5, t.fajr / 24, true), sunrise: angleTime(0.833, t.sunrise / 24, true), dhuhr: mid(t.dhuhr / 24),
+         asr: asrTime(t.asr / 24), maghrib: angleTime(0.833, t.maghrib / 24), isha: angleTime(17.5, t.isha / 24)};
+  }
+  var base = new Date(date); base.setHours(0, 0, 0, 0);
+  var out = {};
+  Object.keys(t).forEach(function (k) {
+    var h = t[k] + tz - lng / 15 + (k === 'dhuhr' ? 1 / 60 : 0);
+    out[k] = new Date(base.getTime() + Math.ceil(h * 60) * 60000);
+  });
+  return out;
+}
+var PNAMES = {fajr: 'الفجر', sunrise: 'الشروق', dhuhr: 'الظهر', asr: 'العصر', maghrib: 'المغرب', isha: 'العشاء'};
+function pname(k, d) { return (k === 'dhuhr' && d.getDay() === 5) ? 'الجمعة' : PNAMES[k]; }
+function prayerInfo() {
+  var c = CITIES[S.city] || CITIES.kharga, now = new Date();
+  var today = prayerTimes(now, c[1], c[2]);
+  var order = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
+  var nextK = null, nextT = null, prevT = null;
+  for (var i = 0; i < order.length; i++) { if (today[order[i]] > now) { nextK = order[i]; nextT = today[order[i]]; prevT = i ? today[order[i - 1]] : new Date(today.isha.getTime() - 864e5); break; } }
+  if (!nextK) {
+    var tm = new Date(now.getTime() + 864e5);
+    nextK = 'fajr'; nextT = prayerTimes(tm, c[1], c[2]).fajr; prevT = today.isha;
+  }
+  var mins = Math.max(0, Math.round((nextT - now) / 60000));
+  var h = Math.floor(mins / 60), m = mins % 60;
+  var left = h ? ('بعد ' + ar(h) + ' س و' + ar(m) + ' د') : ('بعد ' + ar(m) + ' دقيقة');
+  var prog = Math.min(100, Math.max(0, Math.round((now - prevT) / (nextT - prevT) * 100)));
+  return {city: c[0], times: today, nextK: nextK, nextName: pname(nextK, nextT), nextT: nextT, left: left, prog: prog};
+}
+
+/* ===== الحالة ===== */
+var S = {
+  screen: 'home', dark: LS.get('dark', false), nav: LS.get('nav', 'gesture'), city: LS.get('city', 'kharga'),
+  pins: LS.get('pins', []), notes: LS.get('notes', [{title: 'مرحبًا بك في نور', body: 'اضغط مطولًا على أي تطبيق في درج التطبيقات لتثبيته على الشاشة الرئيسية.'}]),
+  noteIdx: null, query: '', cat: 'all', digits: '', torch: false, bright: LS.get('bright', 100), vol: 50,
+  apps: [], appCount: -1, sheet: null
+};
+function go(p) { Object.assign(S, p); render(); }
+function saveNotes() { LS.set('notes', S.notes); }
+function appKey(a) { return a.pkg + '/' + a.cls; }
+
+/* ===== المكوّنات ===== */
+function vtile(k) {
+  var a = V[k];
+  return '<button class="tile" data-a="v" data-v="' + k + '" aria-label="' + a.name + '"><span class="ico" style="background:' + a.color + '">' + ic(P[k], 28, '#fff', 1.7) + '</span><span class="lbl">' + a.name + '</span></button>';
+}
+function rtile(a) {
+  var i = S.apps.indexOf(a);
+  return '<button class="tile" data-a="launch" data-v="' + i + '" data-lp="' + i + '"><img class="aico" alt="" src="' + a.icon + '"><span class="lbl">' + esc(a.label) + '</span></button>';
+}
+function navbar() {
+  if (S.nav === 'buttons') {
+    return '<div class="nav"><div class="btns">' +
+      '<button data-a="back" aria-label="رجوع">' + ic(P.back, 22, null, 2) + '</button>' +
+      '<button data-a="home" aria-label="الرئيسية">' + ic(P.home, 22, null, 2) + '</button>' +
+      '<button data-a="drawer" aria-label="كل التطبيقات">' + ic(P.square, 20, null, 2) + '</button></div></div>';
+  }
+  return '<div class="nav"><button class="gbar" data-a="home" aria-label="الرئيسية"><span></span></button></div>';
+}
+function wall() {
+  return '<svg class="wall" aria-hidden="true" viewBox="0 0 390 844" preserveAspectRatio="xMidYMid slice">' +
+    '<circle cx="330" cy="180" r="220" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/>' +
+    '<circle cx="330" cy="180" r="160" fill="none" stroke="#fff" stroke-opacity=".06" stroke-width="1.5"/>' +
+    '<circle cx="330" cy="180" r="100" fill="#E8A33D" fill-opacity=".14"/>' +
+    '<circle cx="40" cy="700" r="260" fill="none" stroke="#fff" stroke-opacity=".05" stroke-width="1.5"/></svg>';
+}
+
+/* ===== الشاشات ===== */
+function vHome() {
+  var now = new Date(), pi = prayerInfo();
+  var bat = N ? N.battery() : null;
+  var pinned = S.pins.map(function (k) { return S.apps.filter(function (a) { return appKey(a) === k; })[0]; }).filter(Boolean);
+  var pinHtml = '';
+  if (N && pinned.length) pinHtml = '<div class="sec-t">تطبيقاتك</div><div class="grid4">' + pinned.map(rtile).join('') + '</div>';
+  else if (N && S.apps.length) pinHtml = '<div class="hint">اضغط مطولًا على أي تطبيق في «كل التطبيقات» لتثبيته هنا.</div>';
+  return '<div class="screen home">' +
+    '<button class="island" data-a="control" aria-label="جزيرة نور: افتح مركز التحكم"><span class="dot"></span><span>' + fmtTime(now) + '</span><span style="opacity:.55">·</span><span style="opacity:.88">' + pi.nextName + ' ' + fmtTime(pi.nextT) + '</span></button>' +
+    '<div class="home-scroll">' +
+      '<div class="widgets">' +
+        '<button class="widget" data-a="prayer"><span class="k">الصلاة القادمة · ' + pi.city + '</span><span class="big">' + pi.nextName + '</span><span class="mid">' + fmtTime(pi.nextT) + ' · ' + pi.left + '</span><span class="bar"><span style="width:' + pi.prog + '%"></span></span></button>' +
+        '<div class="widget"><span class="k">' + now.toLocaleDateString('ar-EG', {weekday: 'long'}) + '</span><span class="big" style="font-size:40px;font-weight:300">' + ar(now.getDate()) + '</span><span class="mid">' + now.toLocaleDateString('ar-EG', {month: 'long', year: 'numeric'}) + '</span><span class="k" style="margin-top:auto">' + (bat != null && bat >= 0 ? 'البطارية ' + ar(bat) + '٪' : 'نور OS') + '</span></div>' +
+      '</div>' +
+      '<div class="grid4">' + GRID.map(vtile).join('') + '</div>' + pinHtml +
+    '</div>' +
+    '<button class="pill" data-a="drawer">' + ic(P.up, 16, null, 2) + ' كل التطبيقات</button>' +
+    '<div class="dock">' + DOCK.map(vtile).join('') + '</div>' +
+  '</div>';
+}
+
+function filteredApps() {
+  var q = S.query.trim().toLowerCase(), cat = CATS.filter(function (c) { return c[0] === S.cat; })[0];
+  return S.apps.filter(function (a) {
+    return (!cat || !cat[2] || cat[2].indexOf(a.cat) !== -1) && (!q || a.label.toLowerCase().indexOf(q) !== -1);
+  });
+}
+function vDrawerGrid() {
+  if (!N) return '<div class="grid4">' + GRID.concat(DOCK).map(vtile).join('') + '</div><div class="empty">معاينة: تطبيقاتك الحقيقية تظهر هنا بعد تثبيت نور على الموبايل</div>';
+  if (!S.apps.length) return '<div class="empty">جارٍ تحميل التطبيقات…</div>';
+  var list = filteredApps();
+  return list.length ? '<div class="grid4">' + list.map(rtile).join('') + '</div>' : '<div class="empty">لا توجد تطبيقات بهذا الاسم</div>';
+}
+function vDrawer() {
+  var chips = CATS.filter(function (c) { return !c[2] || S.apps.some(function (a) { return c[2].indexOf(a.cat) !== -1; }); })
+    .map(function (c) { return '<button class="chip' + (S.cat === c[0] ? ' on' : '') + '" data-a="cat" data-v="' + c[0] + '">' + c[1] + '</button>'; }).join('');
+  return '<div class="screen panel">' +
+    '<div class="row between"><h1 class="h1">كل التطبيقات</h1><span class="sub">' + (S.apps.length ? ar(S.apps.length) + ' تطبيق' : '') + '</span></div>' +
+    '<label class="search">' + ic(P.search, 18, 'var(--sub)', 2) + '<input id="q" type="search" placeholder="ابحث عن تطبيق…" aria-label="ابحث في التطبيقات" value="' + esc(S.query) + '"></label>' +
+    '<div class="chips">' + chips + '</div>' +
+    '<div id="dgrid">' + vDrawerGrid() + '</div>' +
+  '</div>' + navbar();
+}
+
+function vControl() {
+  var tgs = [
+    ['wifi', 'واي فاي', P.wifi, false, 'الإعدادات'], ['data', 'الإنترنت', P.data, false, 'الإعدادات'],
+    ['bt', 'بلوتوث', P.bt, false, 'الإعدادات'], ['torch', 'كشاف', P.torch, S.torch, S.torch ? 'يعمل' : 'متوقف'],
+    ['dark', 'داكن', P.moon, S.dark, S.dark ? 'مفعّل' : 'متوقف'], ['dnd', 'عدم الإزعاج', P.focus, false, 'الإعدادات']
+  ].map(function (t) {
+    return '<button class="tg' + (t[3] ? ' on' : '') + '" data-a="tg" data-v="' + t[0] + '" aria-pressed="' + t[3] + '">' + ic(t[2], 24) + '<span><b>' + t[1] + '</b><small>' + t[4] + '</small></span></button>';
+  }).join('');
+  return '<div class="screen cc">' +
+    '<div class="row between"><h1 class="h1">مركز التحكم</h1><button class="round" data-a="home" aria-label="إغلاق">' + ic(P.close, 18, null, 2) + '</button></div>' +
+    '<div class="tgs">' + tgs + '</div>' +
+    '<div class="box">' +
+      '<label><span>السطوع</span><input id="bright" type="range" min="5" max="100" value="' + S.bright + '"></label>' +
+      '<label><span>الصوت</span><input id="vol" type="range" min="0" max="100" value="' + S.vol + '"></label>' +
+    '</div>' +
+    '<div class="row"><button class="ghost" data-a="sys" data-v="settings">إعدادات النظام</button><button class="ghost" data-a="sys" data-v="display">الشاشة</button></div>' +
+    '<div class="box" style="font-size:13px;line-height:1.7;opacity:.9">الإشعارات: عرض إشعاراتك هنا يحتاج إذن قراءة الإشعارات، وهو ضمن الإصدار القادم من نور.</div>' +
+  '</div>';
+}
+
+function vPhone() {
+  var keys = [['١', ''], ['٢', 'ABC'], ['٣', 'DEF'], ['٤', 'GHI'], ['٥', 'JKL'], ['٦', 'MNO'], ['٧', 'PQRS'], ['٨', 'TUV'], ['٩', 'WXYZ'], ['*', ''], ['٠', '+'], ['#', '']]
+    .map(function (k) { return '<button class="key" data-a="key" data-v="' + k[0] + '">' + k[0] + '<small>' + (k[1] || '&nbsp;') + '</small></button>'; }).join('');
+  return '<div class="screen panel">' +
+    '<div class="row between"><h1 class="h1">الهاتف</h1><button class="chip" data-a="contacts">' + 'جهات الاتصال' + '</button></div>' +
+    '<div class="display">' + (esc(S.digits) || '&nbsp;') + '</div>' +
+    '<div class="keys">' + keys + '</div>' +
+    '<div class="callrow"><span style="width:48px"></span><button class="callbtn" data-a="call" aria-label="اتصال">' + ic(P.phone, 30) + '</button><button class="plain" data-a="del" aria-label="حذف رقم">' + ic(P.del, 26) + '</button></div>' +
+  '</div>' + navbar();
+}
+
+function vNotes() {
+  var list = S.notes.map(function (n, i) {
+    return '<button class="note" data-a="note" data-v="' + i + '"><b>' + (esc(n.title) || 'بدون عنوان') + '</b><span>' + esc(n.body) + '</span></button>';
+  }).join('');
+  return '<div class="screen panel">' +
+    '<div class="row between"><h1 class="h1">الملاحظات</h1><button class="fab" data-a="newnote" aria-label="ملاحظة جديدة">' + ic(P.plus, 20, null, 2.2) + '</button></div>' +
+    '<div class="sub">' + ar(S.notes.length) + ' ملاحظات · محفوظة على جهازك</div>' +
+    (list ? '<div class="notes">' + list + '</div>' : '<div class="empty">لا توجد ملاحظات بعد</div>') +
+  '</div>' + navbar();
+}
+function vNoteEdit() {
+  var n = S.notes[S.noteIdx] || {title: '', body: ''};
+  return '<div class="screen panel">' +
+    '<div class="row between"><button class="plain" data-a="back" aria-label="رجوع" style="color:var(--text)">' + ic(P.back, 22, null, 2) + '</button><button class="plain" data-a="delnote" aria-label="حذف الملاحظة">' + ic(P.trash, 22) + '</button></div>' +
+    '<input id="nt" class="ed-t" placeholder="العنوان" aria-label="عنوان الملاحظة" value="' + esc(n.title) + '">' +
+    '<textarea id="nb" class="ed-b" placeholder="اكتب ملاحظتك هنا…" aria-label="نص الملاحظة">' + esc(n.body) + '</textarea>' +
+  '</div>' + navbar();
+}
+
+function vSettings() {
+  var isDef = N ? N.isDefaultHome() : false, bat = N ? N.battery() : -1;
+  var opts = Object.keys(CITIES).map(function (k) { return '<option value="' + k + '"' + (S.city === k ? ' selected' : '') + '>' + CITIES[k][0] + '</option>'; }).join('');
+  return '<div class="screen panel">' +
+    '<h1 class="h1">الإعدادات</h1>' +
+    '<button class="card li" data-a="sethome" style="padding:12px 14px;border:1px solid var(--line)"><span style="display:flex;flex-direction:column;gap:2px"><b style="font-size:15px">' + (isDef ? 'نور هو واجهتك الافتراضية' : 'اجعل نور الواجهة الافتراضية') + '</b><span class="sub">' + (isDef ? 'لتغييرها اضغط هنا' : 'يظهر نور كلما ضغطت زر الرئيسية') + '</span></span>' + ic(P.back, 18, 'var(--sub)', 2) + '</button>' +
+    '<div class="sub">المظهر والتجربة</div>' +
+    '<div class="card">' +
+      '<div class="li"><span>الوضع الداكن</span><button class="sw' + (S.dark ? ' on' : '') + '" data-a="darkt" aria-label="الوضع الداكن" aria-pressed="' + S.dark + '"><i></i></button></div>' +
+      '<div style="padding-top:12px"><span style="font-size:15px">طريقة التنقل داخل نور</span><div class="seg"><button class="' + (S.nav === 'gesture' ? 'on' : '') + '" data-a="nav" data-v="gesture">إيماءات (نمط iOS)</button><button class="' + (S.nav === 'buttons' ? 'on' : '') + '" data-a="nav" data-v="buttons">أزرار (نمط أندرويد)</button></div></div>' +
+    '</div>' +
+    '<div class="sub">مواقيت الصلاة</div>' +
+    '<div class="card"><div class="li"><label for="city">المدينة</label><select id="city">' + opts + '</select></div><div class="li"><span>طريقة الحساب</span><span class="sub">الهيئة المصرية</span></div></div>' +
+    '<div class="sub">الجهاز</div>' +
+    '<div class="card">' +
+      '<button class="li" data-a="sys" data-v="settings"><span>إعدادات النظام</span>' + ic(P.back, 18, 'var(--sub)', 2) + '</button>' +
+      '<div class="li"><span>البطارية</span><span class="sub">' + (bat >= 0 ? ar(bat) + '٪' : '—') + '</span></div>' +
+      '<div class="li"><span>حول نور OS</span><span class="sub">الإصدار ١.٠</span></div>' +
+    '</div>' +
+  '</div>' + navbar();
+}
+
+function vPrayer() {
+  var pi = prayerInfo();
+  var rows = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'].map(function (k) {
+    var nx = k === pi.nextK && pi.times[k].getDate() === pi.nextT.getDate();
+    return '<div class="pt' + (nx ? ' next' : '') + '"><span>' + pname(k, pi.times[k]) + '</span><span>' + fmtTime(pi.times[k]) + '</span></div>';
+  }).join('');
+  return '<div class="screen panel">' +
+    '<h1 class="h1">مواقيت الصلاة</h1>' +
+    '<div class="sub">' + pi.city + ' · ' + new Date().toLocaleDateString('ar-EG', {weekday: 'long', day: 'numeric', month: 'long'}) + '</div>' +
+    '<div class="card" style="padding:16px;display:flex;flex-direction:column;gap:4px"><span class="sub">الصلاة القادمة</span><b style="font-size:30px">' + pi.nextName + '</b><span style="font-size:15px">' + fmtTime(pi.nextT) + ' · ' + pi.left + '</span></div>' +
+    '<div class="card">' + rows + '</div>' +
+    '<div class="sub" style="line-height:1.7">الحساب تقريبي على طريقة الهيئة المصرية العامة للمساحة، وقد يختلف دقيقة أو دقيقتين عن التقويم الرسمي. غيّر المدينة من الإعدادات.</div>' +
+  '</div>' + navbar();
+}
+
+function vSheet() {
+  var a = S.apps[S.sheet]; if (!a) return '';
+  var pinned = S.pins.indexOf(appKey(a)) !== -1;
+  return '<div class="scrim" data-a="closesheet"><div class="sheet" data-stop="1">' +
+    '<div class="row" style="margin-bottom:6px"><img class="aico" alt="" src="' + a.icon + '" style="width:48px;height:48px"><b style="font-size:17px">' + esc(a.label) + '</b></div>' +
+    '<button class="act" data-a="pin">' + ic(P.pin, 20) + (pinned ? 'إزالة من الشاشة الرئيسية' : 'تثبيت على الشاشة الرئيسية') + '</button>' +
+    '<button class="act" data-a="info">' + ic(P.info, 20) + 'معلومات التطبيق وإلغاء التثبيت</button>' +
+    '<button class="act" data-a="closesheet" style="justify-content:center">إلغاء</button>' +
+  '</div></div>';
+}
+
+/* ===== العرض ===== */
+var root = document.getElementById('app');
+function render() {
+  root.className = S.dark ? 'dark' : '';
+  var sc = S.screen, h = wall();
+  if (sc === 'home' || sc === 'control') h += vHome();
+  if (sc === 'control') h += vControl();
+  else if (sc === 'drawer') h += vDrawer();
+  else if (sc === 'phone') h += vPhone();
+  else if (sc === 'notes') h += vNotes();
+  else if (sc === 'note') h += vNoteEdit();
+  else if (sc === 'settings') h += vSettings();
+  else if (sc === 'prayer') h += vPrayer();
+  if (S.sheet != null) h += vSheet();
+  root.innerHTML = h;
+}
+
+/* ===== الرجوع والرئيسية (يستدعيها كود أندرويد) ===== */
+window.noorBack = function () {
+  if (S.sheet != null) return go({sheet: null});
+  if (S.screen === 'note') return go({screen: 'notes'});
+  if (S.screen !== 'home') return go({screen: 'home'});
+};
+window.noorHome = function () { go({screen: 'home', sheet: null}); };
+window.noorResume = function () {
+  if (N) { try { S.vol = N.getVolume(); } catch (e) {} }
+  setTimeout(function () { loadApps(false); }, 250);
+  if (S.screen === 'home' || S.screen === 'settings') render();
+};
+
+/* ===== تحميل التطبيقات ===== */
+function loadApps(force) {
+  if (!N) return;
+  try {
+    var c = N.appCount();
+    if (!force && c === S.appCount && S.apps.length) return;
+    S.apps = JSON.parse(N.getApps()).sort(function (a, b) { return a.label.localeCompare(b.label, 'ar'); });
+    S.appCount = c;
+    if (S.screen === 'home' || S.screen === 'drawer') render();
+  } catch (e) {}
+}
+
+/* ===== الأحداث ===== */
+var lpTimer = null, lpFired = false, lpStart = null;
+document.addEventListener('pointerdown', function (e) {
+  lpFired = false;
+  var el = e.target.closest('[data-lp]'); if (!el) return;
+  lpStart = [e.clientX, e.clientY];
+  lpTimer = setTimeout(function () { lpFired = true; if (navigator.vibrate) navigator.vibrate(15); go({sheet: Number(el.dataset.lp)}); }, 520);
+});
+document.addEventListener('pointermove', function (e) { if (lpTimer && lpStart && (Math.abs(e.clientX - lpStart[0]) > 10 || Math.abs(e.clientY - lpStart[1]) > 10)) { clearTimeout(lpTimer); lpTimer = null; } });
+document.addEventListener('pointerup', function () { clearTimeout(lpTimer); lpTimer = null; });
+document.addEventListener('pointercancel', function () { clearTimeout(lpTimer); lpTimer = null; });
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+document.addEventListener('click', function (e) {
+  if (lpFired) { lpFired = false; e.preventDefault(); return; }
+  var el = e.target.closest('[data-a],[data-stop]'); if (!el || el.dataset.stop) return;
+  var a = el.dataset.a, v = el.dataset.v, app;
+  switch (a) {
+    case 'v': V[v].run(); break;
+    case 'launch': app = S.apps[Number(v)]; if (app) native(function () { return N.launch(app.pkg, app.cls); }); break;
+    case 'home': go({screen: 'home', sheet: null}); break;
+    case 'back': window.noorBack(); break;
+    case 'control': if (N) { try { S.vol = N.getVolume(); } catch (er) {} } go({screen: 'control'}); break;
+    case 'drawer': go({screen: 'drawer', query: '', cat: 'all'}); loadApps(false); break;
+    case 'prayer': go({screen: 'prayer'}); break;
+    case 'cat': go({cat: v}); break;
+    case 'tg':
+      if (v === 'dark') { S.dark = !S.dark; LS.set('dark', S.dark); render(); }
+      else if (v === 'torch') { native(function () { var ok = N.torch(!S.torch); if (ok) go({torch: !S.torch}); return ok; }); }
+      else native(function () { return N.panel({wifi: 'wifi', data: 'internet', bt: 'bluetooth', dnd: 'dnd'}[v]); });
+      break;
+    case 'sys': native(function () { return N.panel(v); }); break;
+    case 'sethome': native(function () { return N.panel('home'); }); break;
+    case 'key': if (S.digits.length < 15) go({digits: S.digits + v}); break;
+    case 'del': go({digits: S.digits.slice(0, -1)}); break;
+    case 'call': if (S.digits) native(function () { return N.dial(latin(S.digits)); }); break;
+    case 'contacts': native(function () { return N.openCategory('contacts'); }); break;
+    case 'note': go({screen: 'note', noteIdx: Number(v)}); break;
+    case 'newnote': S.notes.unshift({title: '', body: ''}); saveNotes(); go({screen: 'note', noteIdx: 0}); setTimeout(function () { var t = document.getElementById('nt'); if (t) t.focus(); }, 50); break;
+    case 'delnote': S.notes.splice(S.noteIdx, 1); saveNotes(); go({screen: 'notes', noteIdx: null}); break;
+    case 'darkt': S.dark = !S.dark; LS.set('dark', S.dark); render(); break;
+    case 'nav': S.nav = v; LS.set('nav', v); render(); break;
+    case 'closesheet': go({sheet: null}); break;
+    case 'pin':
+      app = S.apps[S.sheet];
+      if (app) { var k = appKey(app), i = S.pins.indexOf(k); if (i === -1) { if (S.pins.length >= 12) { toast('الحد الأقصى ١٢ تطبيقًا'); break; } S.pins.push(k); toast('تم التثبيت على الرئيسية'); } else S.pins.splice(i, 1); LS.set('pins', S.pins); }
+      go({sheet: null}); break;
+    case 'info': app = S.apps[S.sheet]; go({sheet: null}); if (app) native(function () { return N.appInfo(app.pkg); }); break;
+  }
+});
+
+document.addEventListener('input', function (e) {
+  var id = e.target.id, val = e.target.value;
+  if (id === 'q') { S.query = val; document.getElementById('dgrid').innerHTML = vDrawerGrid(); }
+  else if (id === 'bright') { S.bright = Number(val); LS.set('bright', S.bright); if (N) N.setBrightness(S.bright / 100); }
+  else if (id === 'vol') { S.vol = Number(val); if (N) N.setVolume(S.vol); }
+  else if (id === 'nt' || id === 'nb') {
+    var n = S.notes[S.noteIdx]; if (!n) return;
+    if (id === 'nt') n.title = val; else n.body = val;
+    saveNotes();
+  }
+});
+document.addEventListener('change', function (e) {
+  if (e.target.id === 'city') { S.city = e.target.value; LS.set('city', S.city); render(); }
+});
+
+/* ===== البدء ===== */
+render();
+if (N) { try { S.vol = N.getVolume(); if (S.bright < 100) N.setBrightness(S.bright / 100); } catch (e) {} }
+setTimeout(function () { loadApps(true); }, 60);
+setInterval(function () {
+  var f = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+  if (!f && S.sheet == null && (S.screen === 'home' || S.screen === 'prayer')) render();
+}, 20000);
+</script>
+</body>
+</html>

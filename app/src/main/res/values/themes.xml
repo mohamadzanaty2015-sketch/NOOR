@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="noor_wall">#17323F</color>
+    <color name="noor_amber">#E8A33D</color>
+
+    <style name="Theme.Noor" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/noor_wall</item>
+        <item name="android:statusBarColor">@color/noor_wall</item>
+        <item name="android:navigationBarColor">@color/noor_wall</item>
+        <item name="android:colorAccent">@color/noor_amber</item>
+    </style>
+</resources>
